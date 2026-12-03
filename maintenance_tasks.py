@@ -2,47 +2,6 @@ import maintenance_utils
 import json
 from maintenance_task_class import MaintenanceTask
 
-
-# maintenance_tasks = [
-#     MaintenanceTask(
-#         "N101G",
-#         "left landing gear will not engage",
-#         "HIGH",
-#         "OPEN"
-#     ),
-#     MaintenanceTask(
-#         "N202G",
-#         "coffee maker inop",
-#         "LOW",
-#         "OPEN"
-#     ),
-#     MaintenanceTask(
-#         "N303G",
-#         "de-ice inop",
-#         "HIGH",
-#         "CLOSED"
-#     ),
-#     MaintenanceTask(
-#         "N404G",
-#         "right anti-collision light dim",
-#         "MEDIUM",
-#         "OPEN"
-#     ),
-#     MaintenanceTask(
-#         "N505G",
-#         "co-pilot seat smells funny",
-#         "LOW",
-#         "CLOSED"
-#     )
-# ]
-
-# with open("maintenance_tasks.json", "w") as maintenance_tasks_json:
-#     json.dump(
-#         [task.to_dict() for task in maintenance_tasks],
-#         maintenance_tasks_json,
-#         indent=4
-#     )
-
 try:
     with open('maintenance_tasks.json', 'r') as maintenance_json:
         maintenance_data = json.load(maintenance_json)
@@ -82,7 +41,9 @@ def format_task(task):
     clean_priority = task.priority.strip().upper()
     clean_status = task.status.strip().upper()
     decision = maintenance_utils.check_priority(clean_priority)
-    return 'Aircraft: {aircraft} \nDiscrepancy: {discrepancy} \nPriority: {priority} \nStatus: {status} \nDecision: {decision} \n'.format(aircraft=clean_aircraft, discrepancy=clean_discrepancy, priority=clean_priority, status=clean_status, decision=decision)
+    return 'Aircraft: {aircraft} \nDiscrepancy: {discrepancy} \nPriority: {priority} \nStatus: {status} \nDecision: {decision} \n'.format(
+        aircraft=clean_aircraft, discrepancy=clean_discrepancy, priority=clean_priority, status=clean_status, decision=decision
+        )
 
 
 
@@ -91,44 +52,45 @@ assert maintenance_utils.check_priority('meDium   ') == 'Schedule maintenance so
 assert maintenance_utils.check_priority('  LoW  ') == 'Routine maintenance'
 
 
+def all_tasks(tasks):
+    print('ALL MAINTENANCE TASKS\n')
+    for task in tasks:
+        print(format_task(task))
 
-print('ALL MAINTENANCE TASKS\n')
-
-
-
-for task in maintenance_tasks:
-    print(format_task(task))
-
-
-
-print('HIGH PRIORITY TASKS\n')
-
-
-
-for task in maintenance_tasks:
-    if task.priority == 'HIGH':
-       print(format_task(task))
-
-
-
-
-
+def high_tasks(tasks):
+    print('HIGH PRIORITY TASKS\n')
+    for task in tasks:
+        if task.priority == 'HIGH':
+            print(format_task(task))
 
 def task_counter(maintenance_tasks):
+    open = open_total(maintenance_tasks)
+    closed = closed_total(maintenance_tasks)
+    return {"OPEN": open, "CLOSED": closed}
+
+def open_total(tasks):
     open_count = 0
-    closed_count = 0
-    for task in maintenance_tasks:
+    for task in tasks:
         if task.status == 'OPEN':
-            open_count += 1
-        elif task.status == 'CLOSED':
+            open_count +=1
+    return open_count
+
+def closed_total(tasks):
+    closed_count = 0
+    for task in tasks:
+        if task.status == 'CLOSED':
             closed_count += 1
-    return {"OPEN": open_count, "CLOSED": closed_count}
+    return closed_count
 
+def totals_display(open, closed):
+    return 'OPEN: ' + str(open) + '\nCLOSED: ' + str(closed)
 
+def report(tasks):
+    all_tasks(tasks)
+    high_tasks(tasks)
+    counter = task_counter(tasks)
+    display = totals_display(counter["OPEN"], counter["CLOSED"])
+    print("TASK STATUS TOTALS")
+    print(display)
 
-counts = task_counter(maintenance_tasks)
-open_total = counts["OPEN"]
-closed_total = counts["CLOSED"]
-
-print('TASK STATUS TOTALS')
-print('OPEN: ' + str(open_total) + '\nCLOSED: ' + str(closed_total))
+report(maintenance_tasks)
