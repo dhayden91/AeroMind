@@ -2,39 +2,6 @@ import maintenance_utils
 import json
 from maintenance_task_class import MaintenanceTask
 
-try:
-    with open('maintenance_tasks.json', 'r') as maintenance_json:
-        maintenance_data = json.load(maintenance_json)
-
-        maintenance_tasks =[]
-
-    for task in maintenance_data:
-        try:
-            maintenance_tasks.append(
-                MaintenanceTask(
-                    aircraft=task["aircraft"],
-                    discrepancy=task["discrepancy"],
-                    priority=task["priority"],
-                    status=task["status"]
-                )
-            )
-
-        except KeyError as error:
-            aircraft = task.get("aircraft") or "UNKNOWN"
-            print(f"Maintenance task for {aircraft} is missing required field: {error}")
-        except ValueError as error:
-            aircraft = task.get("aircraft") or "UNKNOWN"
-            print(f"Invalid entry for {aircraft}: {error}")
-
-except FileNotFoundError:
-    print("Maintenance data file not found.")
-    maintenance_tasks = []
-except json.JSONDecodeError:
-    print("Maintenance data file contains invalid JSON")
-    maintenance_tasks = []
-
-
-
 def format_task(task):
     clean_aircraft = task.aircraft.strip().upper()
     clean_discrepancy = task.discrepancy.strip().lower()
@@ -44,13 +11,6 @@ def format_task(task):
     return 'Aircraft: {aircraft} \nDiscrepancy: {discrepancy} \nPriority: {priority} \nStatus: {status} \nDecision: {decision} \n'.format(
         aircraft=clean_aircraft, discrepancy=clean_discrepancy, priority=clean_priority, status=clean_status, decision=decision
         )
-
-
-
-assert maintenance_utils.check_priority('HIGH') == "Immediate action required"
-assert maintenance_utils.check_priority('meDium   ') == 'Schedule maintenance soon'
-assert maintenance_utils.check_priority('  LoW  ') == 'Routine maintenance'
-
 
 def all_tasks(tasks):
     print('ALL MAINTENANCE TASKS\n')
@@ -63,9 +23,9 @@ def high_tasks(tasks):
         if task.priority == 'HIGH':
             print(format_task(task))
 
-def task_counter(maintenance_tasks):
-    open = open_total(maintenance_tasks)
-    closed = closed_total(maintenance_tasks)
+def task_counter(tasks):
+    open = open_total(tasks)
+    closed = closed_total(tasks)
     return {"OPEN": open, "CLOSED": closed}
 
 def open_total(tasks):
@@ -93,4 +53,42 @@ def report(tasks):
     print("TASK STATUS TOTALS")
     print(display)
 
-report(maintenance_tasks)
+def main():
+    try:
+        with open('maintenance_tasks.json', 'r') as maintenance_json:
+            maintenance_data = json.load(maintenance_json)
+
+        maintenance_tasks =[]
+
+        for task in maintenance_data:
+            try:
+                maintenance_tasks.append(
+                    MaintenanceTask(
+                        aircraft=task["aircraft"],
+                        discrepancy=task["discrepancy"],
+                        priority=task["priority"],
+                        status=task["status"]
+                    )
+                )
+
+            except KeyError as error:
+                aircraft = task.get("aircraft") or "UNKNOWN"
+                print(f"Maintenance task for {aircraft} is missing required field: {error}")
+            except ValueError as error:
+                aircraft = task.get("aircraft") or "UNKNOWN"
+                print(f"Invalid entry for {aircraft}: {error}")
+
+    except FileNotFoundError:
+        print("Maintenance data file not found.")
+        maintenance_tasks = []
+    except json.JSONDecodeError:
+        print("Maintenance data file contains invalid JSON")
+        maintenance_tasks = []
+    assert maintenance_utils.check_priority('HIGH') == "Immediate action required"
+    assert maintenance_utils.check_priority('meDium   ') == 'Schedule maintenance soon'
+    assert maintenance_utils.check_priority('  LoW  ') == 'Routine maintenance'
+
+    report(maintenance_tasks)
+
+if __name__ == "__main__":
+    main()
